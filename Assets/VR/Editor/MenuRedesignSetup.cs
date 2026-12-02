@@ -39,14 +39,26 @@ namespace HospitalVR.Editor
         public static readonly Color Muted = new Color(.09f, .14f, .19f);
         public static readonly Color TextMuted = new Color(.62f, .70f, .78f);
 
-        static Sprite panelSprite, buttonSprite, circleSprite, shadowSprite;
-        static Material spriteMat, solidMat;
-        static TMP_FontAsset font;
-        static Transform[] hands;
-        static TrainingMenu menu;
-        static List<TrainingMenuButton> commands;
-        static AudioSource clickSource;
-        static AudioClip clickClip;
+        // Internos para que TutorialSetup, RcpScreenSetup y PanelPolishSetup reutilicen el mismo estilo.
+        internal static Sprite panelSprite, buttonSprite, circleSprite, shadowSprite;
+        internal static Material spriteMat, solidMat;
+        internal static TMP_FontAsset font;
+        internal static Transform[] hands;
+        internal static TrainingMenu menu;
+        internal static List<TrainingMenuButton> commands;
+        internal static AudioSource clickSource;
+        internal static AudioClip clickClip;
+
+        /// <summary>Carga recursos y referencias compartidas cuando otro setup se ejecuta por separado.</summary>
+        internal static void EnsureShared(TrainingFlow flow)
+        {
+            LoadAssets();
+            hands = new[] { flow.session.detector.leftHand, flow.session.detector.rightHand };
+            clickSource = flow.rcpPanel.feedbackSource;
+            clickClip = Object.FindObjectsByType<RcpTouchButton>(FindObjectsInactive.Include).Select(b => b.pressClip).FirstOrDefault(c => c);
+            if (!menu) menu = flow.transform.Find("Recorrido").GetComponent<TrainingMenu>();
+            if (commands == null) commands = new List<TrainingMenuButton>();
+        }
 
         [MenuItem("Hospital VR/Rediseñar menús y altura")]
         public static void ApplyFromMenu() => Debug.Log(Apply());
@@ -67,6 +79,9 @@ namespace HospitalVR.Editor
             Declutter(flow);
             SkinPanels(flow);
             SkinButtons(flow);
+            RcpScreenSetup.Apply(flow);
+            PanelPolishSetup.Apply(flow);
+            TutorialSetup.Apply(flow, menu);
             UnifyFonts(flow);
             VrQuality();
 
@@ -74,6 +89,8 @@ namespace HospitalVR.Editor
             rig.SetPositionAndRotation(new Vector3(-1.02f, 0, -1.22f), Quaternion.Euler(0, 90, 0));
             EditorUtility.SetDirty(rig);
             flow.Refresh(); menu.RefreshNow();
+            // La escena se guarda con la portada visible (en Play, Awake y RefreshNow hacen lo mismo).
+            menu.mainPage.SetActive(true); menu.homePage.SetActive(false); menu.chrome.SetActive(false); menu.subtitle.text = "";
             EditorUtility.SetDirty(flow); EditorUtility.SetDirty(menu);
             PrefabUtility.SaveAsPrefabAsset(menu.gameObject, MenuPrefabPath);
             EditorSceneManager.MarkSceneDirty(flow.gameObject.scene);
@@ -231,7 +248,7 @@ namespace HospitalVR.Editor
             b.normalColor = Ready; b.hoverColor = Hover; b.pressedColor = Pressed; b.disabledColor = Muted;
         }
 
-        static RcpTouchButton TouchButton(Transform parent, string caption, Vector3 pos, Vector2 size, float textSize)
+        internal static RcpTouchButton TouchButton(Transform parent, string caption, Vector3 pos, Vector2 size, float textSize)
         {
             var root = new GameObject("Tocar_" + caption).transform; root.SetParent(parent, false); root.localPosition = pos;
             var visual = Plate("Visual", root, new Vector3(0, 0, -.012f), size, Ready, buttonSprite, -1);
@@ -245,7 +262,7 @@ namespace HospitalVR.Editor
             return b;
         }
 
-        static TrainingMenuButton Cmd(Transform parent, MenuCommand command, string caption, Vector3 pos, Vector2 size, float textSize = .30f, string objectName = null)
+        internal static TrainingMenuButton Cmd(Transform parent, MenuCommand command, string caption, Vector3 pos, Vector2 size, float textSize = .30f, string objectName = null)
         {
             var b = TouchButton(parent, caption, pos, size, textSize);
             if (objectName != null) b.name = objectName;
@@ -255,7 +272,7 @@ namespace HospitalVR.Editor
             commands.Add(link); return link;
         }
 
-        static Transform Group(Transform parent, string name)
+        internal static Transform Group(Transform parent, string name)
         {
             var t = new GameObject(name).transform; t.SetParent(parent, false); return t;
         }
@@ -276,21 +293,22 @@ namespace HospitalVR.Editor
         }
 
         // ---------- Menú ----------
-        const string ControlsHelp = "<b>Stick izquierdo</b>  moverse\n<b>Stick derecho</b>  girar\n<b>Grip</b>  agarrar y soltar objetos\n<b>Gatillo</b>  apunta a un botón y pulsa\n<b>Contacto</b>  toca y retira la mano\n\nJuega de pie y frente a los sensores.";
+        const string ControlsHelp = "<b>Stick izquierdo</b>  caminar\n<b>Stick derecho</b>  girar\n<b>Grip</b>  agarrar y soltar cosas\n<b>Gatillo</b>  apunta a un botón y pulsa\n<b>Tocar</b>  acerca la mano al botón y retírala\n\nJuega de pie y frente a los sensores.";
 
         static void BuildMainPage(Transform panel)
         {
             var main = Group(panel, "Portada"); menu.mainPage = main.gameObject;
-            var icon = Group(main, "Icono"); icon.localPosition = new Vector3(0, .38f, -.004f);
+            var icon = Group(main, "Icono"); icon.localPosition = new Vector3(0, .40f, -.004f);
             Plate("Aro", icon, Vector3.zero, new Vector2(.16f, .16f), new Color(.18f, .77f, .71f, .18f), circleSprite, -2);
             Plate("CruzV", icon, new Vector3(0, 0, -.001f), new Vector2(.035f, .10f), Accent, buttonSprite, -1);
             Plate("CruzH", icon, new Vector3(0, 0, -.001f), new Vector2(.10f, .035f), Accent, buttonSprite, -1);
-            Label(main, "Titulo", new Vector3(0, .23f, -.006f), "Simulador de RCP", .76f, new Vector2(1.12f, .12f), bold: true);
-            var size = new Vector2(.58f, .105f);
-            Cmd(main, MenuCommand.BeginTour, "JUGAR", new Vector3(0, .065f, 0), size, .39f);
-            Cmd(main, MenuCommand.Settings, "OPCIONES", new Vector3(0, -.075f, 0), size, .39f);
-            Cmd(main, MenuCommand.Quit, "SALIR", new Vector3(0, -.215f, 0), size, .39f);
-            Label(main, "Controles", new Vector3(0, -.39f, -.006f), "Apunta y pulsa el gatillo, o toca con la mano.", .29f, new Vector2(1.05f, .07f), TextMuted);
+            Label(main, "Titulo", new Vector3(0, .255f, -.006f), "Simulador de RCP", .76f, new Vector2(1.12f, .12f), bold: true);
+            var size = new Vector2(.62f, .098f);
+            Cmd(main, MenuCommand.BeginTour, "JUGAR", new Vector3(0, .095f, 0), size, .38f);
+            Cmd(main, MenuCommand.Tutorial, "TUTORIAL GUIADO", new Vector3(0, -.032f, 0), size, .36f);
+            Cmd(main, MenuCommand.Settings, "OPCIONES", new Vector3(0, -.159f, 0), size, .38f);
+            Cmd(main, MenuCommand.Quit, "SALIR", new Vector3(0, -.286f, 0), size, .38f);
+            Label(main, "Controles", new Vector3(0, -.415f, -.006f), "Apunta y pulsa el gatillo, o toca con la mano.", .29f, new Vector2(1.05f, .07f), TextMuted);
         }
 
         static void BuildMenu(TrainingFlow flow, PlayerHeightCalibrator calibrator)
@@ -309,9 +327,9 @@ namespace HospitalVR.Editor
             Plate("Borde", p, new Vector3(0, 0, .003f), new Vector2(W + .012f, H + .012f), Border, panelSprite, -3);
             Plate("Fondo", p, Vector3.zero, new Vector2(W, H), Bg, panelSprite, -3);
             Plate("Cabecera", p, new Vector3(0, .555f, -.002f), new Vector2(W - .03f, .085f), Surface, buttonSprite, -2);
-            Label(p, "Marca", new Vector3(-.30f, .555f, -.006f), "HOSPITAL VR · RCP", .30f, new Vector2(.62f, .06f), TextMuted, TextAlignmentOptions.Left, true);
+            Label(p, "Marca", new Vector3(-.30f, .555f, -.006f), "HOSPITAL VR  |  RCP", .30f, new Vector2(.62f, .06f), TextMuted, TextAlignmentOptions.Left, true);
             menu.subtitle = Label(p, "Seccion", new Vector3(.33f, .555f, -.006f), "", .28f, new Vector2(.55f, .06f), Accent, TextAlignmentOptions.Right, true);
-            Label(p, "Alcance", new Vector3(0, -.585f, -.006f), "Simulación educativa · No mide fuerza, profundidad real ni competencia clínica.", .19f, new Vector2(1.2f, .035f), TextMuted);
+            Label(p, "Alcance", new Vector3(0, -.585f, -.006f), "Es una práctica: no mide la fuerza ni qué tan hondo comprimes, y no es una evaluación médica.", .19f, new Vector2(1.2f, .035f), TextMuted);
 
             BuildMainPage(p);
 
@@ -343,7 +361,7 @@ namespace HospitalVR.Editor
             Cmd(home, MenuCommand.Challenge, "INICIAR RETO", new Vector3(-.295f, -.11f, 0), new Vector2(.56f, .10f), .34f);
             Cmd(home, MenuCommand.Finish, "FINALIZAR INTENTO", new Vector3(.295f, -.11f, 0), new Vector2(.56f, .10f), .34f);
             Label(home, "AyudaInicio", new Vector3(0, -.255f, -.006f),
-                "<b>Caso:</b> recepción del pasillo.   <b>Práctica:</b> camilla de esta habitación.\nEl reto se habilita al terminar la práctica y se hace sin ayudas.",
+                "<b>Caso:</b> empieza en la recepción del pasillo.   <b>Práctica:</b> en la camilla de esta habitación.\nEl reto se desbloquea al terminar la práctica y no tiene ayudas.",
                 .25f, new Vector2(1.15f, .10f), TextMuted);
 
             // Ajustes
@@ -353,14 +371,14 @@ namespace HospitalVR.Editor
             Cmd(settings, MenuCommand.Duration60, "PRÁCTICA · 60 s", new Vector3(.295f, .125f, 0), new Vector2(.56f, .075f), .28f);
             Cmd(settings, MenuCommand.Audio, "AUDIO", new Vector3(-.40f, .035f, 0), new Vector2(.36f, .075f), .26f);
             Cmd(settings, MenuCommand.Haptics, "VIBRACIÓN", new Vector3(0, .035f, 0), new Vector2(.36f, .075f), .26f);
-            Cmd(settings, MenuCommand.Visual, "PULSO VISUAL", new Vector3(.40f, .035f, 0), new Vector2(.36f, .075f), .26f);
-            Cmd(settings, MenuCommand.VolumeDown, "VOLUMEN −", new Vector3(-.40f, -.055f, 0), new Vector2(.36f, .075f), .26f);
-            Cmd(settings, MenuCommand.Hand, "CAMBIAR TOUCH", new Vector3(0, -.055f, 0), new Vector2(.36f, .075f), .26f);
+            Cmd(settings, MenuCommand.Visual, "LUZ DE RITMO", new Vector3(.40f, .035f, 0), new Vector2(.36f, .075f), .26f);
+            Cmd(settings, MenuCommand.VolumeDown, "VOLUMEN -", new Vector3(-.40f, -.055f, 0), new Vector2(.36f, .075f), .26f);
+            Cmd(settings, MenuCommand.Hand, "CAMBIAR MANO", new Vector3(0, -.055f, 0), new Vector2(.36f, .075f), .26f);
             Cmd(settings, MenuCommand.VolumeUp, "VOLUMEN +", new Vector3(.40f, -.055f, 0), new Vector2(.36f, .075f), .26f);
-            Cmd(settings, MenuCommand.IntensityDown, "INTENSIDAD −", new Vector3(-.40f, -.145f, 0), new Vector2(.36f, .075f), .26f);
+            Cmd(settings, MenuCommand.IntensityDown, "INTENSIDAD -", new Vector3(-.40f, -.145f, 0), new Vector2(.36f, .075f), .26f);
             Cmd(settings, MenuCommand.Marker, "MARCADOR", new Vector3(0, -.145f, 0), new Vector2(.36f, .075f), .26f);
             Cmd(settings, MenuCommand.IntensityUp, "INTENSIDAD +", new Vector3(.40f, -.145f, 0), new Vector2(.36f, .075f), .26f);
-            Cmd(settings, MenuCommand.HeightDown, "ALTURA −", new Vector3(-.40f, -.24f, 0), new Vector2(.36f, .075f), .26f);
+            Cmd(settings, MenuCommand.HeightDown, "ALTURA -", new Vector3(-.40f, -.24f, 0), new Vector2(.36f, .075f), .26f);
             Cmd(settings, MenuCommand.HeightReset, "ALTURA REAL", new Vector3(0, -.24f, 0), new Vector2(.36f, .075f), .26f);
             Cmd(settings, MenuCommand.HeightUp, "ALTURA +", new Vector3(.40f, -.24f, 0), new Vector2(.36f, .075f), .26f);
             Cmd(settings, MenuCommand.Recenter, "CENTRAR VISTA", new Vector3(-.20f, -.33f, 0), new Vector2(.36f, .065f), .24f);
@@ -386,7 +404,7 @@ namespace HospitalVR.Editor
                 .31f, new Vector2(.52f, .42f), align: TextAlignmentOptions.TopLeft);
             Label(help, "TituloRcp", new Vector3(.295f, .185f, -.006f), "COMPRESIONES", .28f, new Vector2(.52f, .05f), Accent, bold: true);
             Label(help, "Rcp", new Vector3(.295f, -.06f, -.006f),
-                "1. Colócate de pie junto a la camilla.\n2. Superpón ambos mandos sobre la zona azul del tórax.\n3. Mantén 1,5 s para empezar.\n4. Baja y sube con el pulso: 100–120 por minuto.\n\nNo hace falta agacharse: si cuesta llegar, usa <b>ALTURA</b> en el menú.",
+                "1. Ponte de pie junto a la camilla.\n2. Pon los dos mandos sobre la zona azul del pecho.\n3. Mantenlos quietos 1,5 s para empezar.\n4. Baja y sube con cada pulso: 100-120 por minuto.\n\nNo hace falta agacharse: si te cuesta llegar, usa <b>ALTURA</b> en AJUSTES.",
                 .31f, new Vector2(.52f, .42f), align: TextAlignmentOptions.TopLeft);
 
             menu.buttons = commands.ToArray();

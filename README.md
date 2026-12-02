@@ -81,3 +81,13 @@ Consulta [preparación de la presentación](docs/PRESENTACION_CASI_FINAL.md). Es
 - **Vibración** breve en el Touch al tocar cualquier botón. **Simulador automático:** sin visor, a los 3 s se activa el XR Device Simulator.
 - **Calidad VR:** MSAA 4x, HDR desactivado y plano cercano de la cámara a 0.05 m. Tipografía Inter en todos los paneles.
 - La versión [v1.1-presentacion](https://github.com/Auza056/VR_Proyecto/releases/tag/v1.1-presentacion) incluye la portada y la estación actualizadas. Descarga `HospitalVR_RCP_Windows.zip` desde el release y descomprime toda la carpeta antes de abrir `VR_Proyecto.exe`. **Falta probar con Rift y Touch físicos.** Checklist y guion en [docs/PRESENTACION_FINAL.md](docs/PRESENTACION_FINAL.md).
+
+## Tutorial guiado y versión didáctica (diciembre 2026)
+
+- **TUTORIAL GUIADO** en la portada: la máquina demuestra la RCP y el participante solo mira. El jugador se coloca junto a la camilla y unas manos fantasma turquesa hacen cada paso, con un panel que explica qué hacer y por qué, con frases cortas. Son 8 pasos: ¿es seguro?, ¿responde?, ¿respira?, pide ayuda, coloca las manos, comprime a 110/min con metrónomo y contador, no pares y ¡ahora tú!
+- Controles del tutorial: ANTERIOR, PAUSA/CONTINUAR, SIGUIENTE y SALIR. En el último paso, PRACTICAR AHORA lleva directo a la práctica. Mientras dura, se ocultan los paneles que distraen. El tutorial no cuenta compresiones ni cambia resultados.
+- **Lenguaje cotidiano** en el recorrido, el manual, el teléfono y la pantalla RCP. Los resultados muestran una valoración con color: ¡Muy bien!, Casi o A mejorar.
+- **Pantalla RCP rediseñada:** tres pasos ilustrados antes de empezar y, durante la práctica, un indicador de ritmo con zona verde (100–120), un contador grande y una barra de tiempo.
+- Fuente Inter con respaldo dinámico (`Assets/VR/Presentation/UI/Fuentes`, licencia OFL), para que la ñ y los guiones usen la misma tipografía.
+- `Hospital VR > Rediseñar menús y altura` reconstruye también la pantalla RCP, los paneles y el tutorial (`RcpScreenSetup`, `PanelPolishSetup`, `TutorialSetup`).
+- Verificado en el Editor: Edit Mode 21/21, Play Mode 18/18. Falta probarlo con Rift y Touch físicos.

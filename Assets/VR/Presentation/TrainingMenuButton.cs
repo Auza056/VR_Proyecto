@@ -6,7 +6,8 @@ namespace HospitalVR.Presentation
 {
     public enum MenuCommand { Home, Settings, Results, StartCase, Practice, Challenge, Reset, RecoverManual, Finish, Duration30, Duration60, Audio, Haptics, Visual, Hand, IntensityDown, IntensityUp, VolumeDown, VolumeUp, Metronome, Marker,
         // Añadidos al final para conservar los valores serializados.
-        MainMenu, BeginTour, HowTo, HeightUp, HeightDown, HeightReset, Quit, Recenter }
+        MainMenu, BeginTour, HowTo, HeightUp, HeightDown, HeightReset, Quit, Recenter,
+        Tutorial }
     public sealed class TrainingMenuButton : MonoBehaviour
     {
         public TrainingMenu menu;

@@ -15,6 +15,8 @@ namespace HospitalVR.Presentation
         [Tooltip("Pestañas, progreso y botones inferiores: se ocultan en la portada.")]
         public GameObject chrome;
         public PlayerHeightCalibrator height;
+        [Tooltip("Tutorial guiado en modo espectador (botón TUTORIAL GUIADO de la portada).")]
+        public GuidedTutorial tutorial;
         public TMP_Text subtitle, settingsText, practiceText, challengeText, comparisonText, messageText;
         public TMP_Text[] steps;
         public TrainingMenuButton[] buttons;
@@ -54,11 +56,11 @@ namespace HospitalVR.Presentation
                 case MenuCommand.Home: Page=HomePage; break;
                 case MenuCommand.MainMenu: Page=MainPage; break;
                 case MenuCommand.HowTo: Page=HelpPage; break;
-                case MenuCommand.BeginTour: Page=HomePage; notice="Paso 1: lee el manual junto a la camilla. Después toca INICIAR CASO."; break;
+                case MenuCommand.BeginTour: Page=HomePage; notice="Paso 1: lee el manual junto a la camilla y toca INICIAR CASO."; break;
                 case MenuCommand.HeightUp: if(height) height.Raise(); break;
                 case MenuCommand.HeightDown: if(height) height.Lower(); break;
                 case MenuCommand.HeightReset: if(height) height.ResetAdjust(); notice="Altura real restablecida."; break;
-                case MenuCommand.Recenter: if(height) height.Recenter(); notice="Vista centrada frente al menú."; break;
+                case MenuCommand.Recenter: if(height) height.Recenter(); notice="Tu vista quedó frente al menú."; break;
                 case MenuCommand.Quit:
 #if UNITY_EDITOR
                     UnityEditor.EditorApplication.isPlaying=false;
@@ -68,16 +70,16 @@ namespace HospitalVR.Presentation
                     break;
                 case MenuCommand.Settings: Page=SettingsPage; break;
                 case MenuCommand.Results: Page=ResultsPage; break;
-                case MenuCommand.StartCase: flow.BeginCase(); notice="Ve a la recepción del pasillo. Empieza por observar el entorno."; break;
-                case MenuCommand.Practice: flow.DirectPractice(); Page=HomePage; notice="Colócate junto a la camilla, frente a la zona azul del tórax."; break;
-                case MenuCommand.Challenge: flow.StartChallenge(); notice="Reto preparado. Mantén las manos en la zona para empezar."; break;
+                case MenuCommand.StartCase: flow.BeginCase(); notice="Ve a la recepción del pasillo y empieza mirando a tu alrededor."; break;
+                case MenuCommand.Practice: flow.DirectPractice(); Page=HomePage; notice="Ponte junto a la camilla, frente a la zona azul del pecho."; break;
+                case MenuCommand.Challenge: flow.StartChallenge(); notice="Reto listo. Pon las manos en la zona azul para empezar."; break;
                 case MenuCommand.Reset:
-                    if(Time.unscaledTime>resetUntil || resetUntil==0) {resetUntil=Time.unscaledTime+4f; notice="Vuelve a pulsar REINICIAR para confirmar.";}
-                    else {flow.ResetCase(); resetUntil=0; Page=MainPage; if(height){height.ResetAdjust(); height.Recenter();} notice="Todo listo para un nuevo participante.";}
+                    if(Time.unscaledTime>resetUntil || resetUntil==0) {resetUntil=Time.unscaledTime+4f; notice="Toca REINICIAR otra vez para confirmar.";}
+                    else {flow.ResetCase(); resetUntil=0; Page=MainPage; if(height){height.ResetAdjust(); height.Recenter();} notice="Todo listo para empezar de nuevo.";}
                     break;
-                case MenuCommand.RecoverManual: flow.manual.Recover(); notice="El manual vuelve al atril al estar suelto."; break;
+                case MenuCommand.RecoverManual: flow.manual.Recover(); notice="El manual vuelve al atril."; break;
                 case MenuCommand.Finish: Session.Finish(); Page=ResultsPage; break;
-                case MenuCommand.Duration30: Session.sessionDuration=30; notice="Demo breve: práctica y reto de 30 s cada uno."; break;
+                case MenuCommand.Duration30: Session.sessionDuration=30; notice="Modo corto: práctica y reto de 30 s cada uno."; break;
                 case MenuCommand.Duration60: Session.sessionDuration=60; notice="Práctica y reto de 60 s cada uno."; break;
                 case MenuCommand.Audio: flow.metronome.ToggleAudio(); break;
                 case MenuCommand.Haptics: flow.metronome.ToggleHaptics(); break;
@@ -89,20 +91,11 @@ namespace HospitalVR.Presentation
                 case MenuCommand.VolumeUp: flow.metronome.VolumeUp(); break;
                 case MenuCommand.Metronome: flow.metronome.Toggle(); break;
                 case MenuCommand.Marker: flow.ToggleMarker(); break;
+                case MenuCommand.Tutorial: if(tutorial) tutorial.Begin(); break;
             }
             RefreshNow();
         }
-        static string Rate(RcpResults r)=>r.meanRate>0 ? r.meanRate.ToString("0")+" /min" : "Datos insuficientes";
-        static string Percent(int n,int d)=>d>0 ? (100f*n/d).ToString("0")+"% ("+n+"/"+d+")" : "Datos insuficientes";
-        public static string Report(RcpResults r)
-        {
-            return (string.IsNullOrEmpty(r.stopReason)?"Intento finalizado":"Interrumpido: "+r.stopReason)+
-                "\nDuración  "+r.duration.ToString("0")+" s\nDetectadas  "+r.compressions+
-                "\nRitmo  "+Rate(r)+"\nEn 100–120/min  "+Percent(r.inTargetRate,r.ratedCompressions)+
-                "\nRetorno del mando  "+Percent(r.fullReturns,r.evaluatedReturns)+
-                "\nPausa mayor  "+r.longestPause.ToString("0.0")+" s\nSeguimiento perdido  "+r.trackingLostTime.ToString("0.0")+" s"+
-                "\nAyudas  "+(r.aidsUsed?"SÍ":"NO");
-        }
+        public static string Report(RcpResults r) => RcpFeedback.CompactReport(r);
         public void RefreshNow()
         {
             if(!flow) return;
@@ -113,20 +106,20 @@ namespace HospitalVR.Presentation
             if(helpPage) helpPage.SetActive(Page==HelpPage);
             if(chrome) chrome.SetActive(Page!=MainPage);
             if(subtitle) subtitle.text=Page switch {HomePage=>"RECORRIDO", SettingsPage=>"AJUSTES", ResultsPage=>"RESULTADOS", HelpPage=>"CÓMO SE JUEGA", _=>""};
-            if(settingsText) settingsText.text=$"<color=#9FB3C8>Intento</color> {Session.sessionDuration:0} s   <color=#9FB3C8>Ritmo</color> {flow.metronome.beatsPerMinute:0}/min   <color=#9FB3C8>Volumen</color> {flow.metronome.volume:P0}   <color=#9FB3C8>Vibración</color> {flow.metronome.hapticAmplitude:P0} · {flow.metronome.hapticHand}"+(height?"\n<color=#9FB3C8>"+height.Describe()+"</color>":"");
-            if(practiceText) practiceText.text=flow.HasPracticeResults ? Report(flow.PracticeResults) : "Tu práctica aparecerá aquí.\n\nEmpieza desde RECORRIDO o completa el caso de recepción.";
-            if(challengeText) challengeText.text=flow.HasChallengeResults ? Report(flow.ChallengeResults) : "Tu reto aparecerá aquí.\n\nTermina la práctica para desbloquearlo. Se inicia sin ayudas.";
+            if(settingsText) settingsText.text=$"<color=#9FB3C8>Duración</color> {Session.sessionDuration:0} s   <color=#9FB3C8>Metrónomo</color> {flow.metronome.beatsPerMinute:0}/min   <color=#9FB3C8>Volumen</color> {flow.metronome.volume:P0}   <color=#9FB3C8>Vibración</color> {flow.metronome.hapticAmplitude:P0} ({flow.metronome.hapticHand})"+(height?"\n<color=#9FB3C8>"+height.Describe()+"</color>":"");
+            if(practiceText) practiceText.text=flow.HasPracticeResults ? Report(flow.PracticeResults) : "Aquí verás cómo te fue en la práctica.\n\nEmpieza desde RECORRIDO o con el caso de la recepción.";
+            if(challengeText) challengeText.text=flow.HasChallengeResults ? Report(flow.ChallengeResults) : "Aquí verás cómo te fue en el reto.\n\nTermina la práctica para desbloquearlo. Se hace sin ayudas.";
             if(comparisonText) comparisonText.text=flow.HasPracticeResults && flow.HasChallengeResults
                 ? Mathf.Abs(flow.PracticeResults.duration-flow.ChallengeResults.duration)>2f
-                    ? "Los tiempos observados son diferentes. Repite ambos intentos completos para comparar."
-                    : "Compara ritmo, pausas y retorno. Las interrupciones o ayudas cambian las condiciones del intento."
-                : "Los porcentajes usan solo muestras evaluables. No se calcula una calificación clínica.";
+                    ? "Los tiempos no coinciden. Repite los dos intentos completos para poder compararlos."
+                    : "Compara tu ritmo, tus pausas y si dejaste subir el pecho. Las interrupciones y las ayudas cambian la comparación."
+                : "Los porcentajes solo usan lo que se pudo medir. No es una nota ni una evaluación médica.";
             if(resetUntil>0 && Time.unscaledTime>resetUntil) {resetUntil=0;notice=null;}
-            if(messageText) messageText.text=notice ?? (CanChangeDuration ? "Apunta y pulsa el gatillo, o toca con la mano." : "Duración fijada para comparar intentos. Reinicia el recorrido para cambiarla.");
+            if(messageText) messageText.text=notice ?? (CanChangeDuration ? "Apunta y pulsa el gatillo, o toca con la mano." : "La duración queda fija para poder comparar tus intentos. Reinicia el recorrido para cambiarla.");
             int stage=(int)flow.Progress.Stage;
             for(int i=0;i<steps.Length;i++) if(steps[i])
             {
-                string[] names={"MANUAL","RECONOCER","AYUDA","PRÁCTICA","RETO","RESULTADOS"};
+                string[] names={"APRENDE","OBSERVA","LLAMA","PRÁCTICA","RETO","LOGROS"};
                 steps[i].text=(i+1).ToString("00")+"\n"+names[i];
                 steps[i].color=i==stage?new Color(.35f,1f,.84f):i<stage?new Color(.80f,.90f,.95f):new Color(.45f,.55f,.62f);
                 var dot=steps[i].transform.parent ? steps[i].transform.parent.Find("Punto"+i) : null;

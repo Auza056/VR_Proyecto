@@ -104,12 +104,21 @@ namespace HospitalVR.Interaction
         /// Coloca la cabeza del jugador en el punto de inicio mirando al menú, sin importar dónde esté
         /// dentro de su espacio real. Útil al pasar el visor a otro participante.
         /// </summary>
-        public void Recenter()
+        public void Recenter() => PlaceAt(spawnPosition, spawnForward);
+
+        /// <summary>
+        /// Mueve al jugador para que su cabeza quede sobre <paramref name="position"/> (en el plano del suelo)
+        /// mirando hacia <paramref name="forward"/>. Conserva la altura real de la cabeza.
+        /// </summary>
+        public void PlaceAt(Vector3 position, Vector3 forward)
         {
             if (!origin || !origin.Camera || (HeadsetActive && !HasTrackedHead())) return;
-            origin.MatchOriginUpCameraForward(Vector3.up, spawnForward);
+            forward.y = 0f;
+            if (forward.sqrMagnitude < 1e-4f) forward = spawnForward;
+            origin.MatchOriginUpCameraForward(Vector3.up, forward.normalized);
             var cam = origin.Camera.transform.position;
-            origin.MoveCameraToWorldLocation(new Vector3(spawnPosition.x, cam.y, spawnPosition.z));
+            origin.MoveCameraToWorldLocation(new Vector3(position.x, cam.y, position.z));
+            Physics.SyncTransforms(); // el CharacterController del jugador no debe devolverlo a la posición anterior
         }
 
         public void Raise() => SetAdjust(UserAdjust + step);

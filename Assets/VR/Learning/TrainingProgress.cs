@@ -1,7 +1,7 @@
 ﻿namespace HospitalVR.Learning
 {
     public enum TrainingStage { Manual, Reconocer, PedirAyuda, Practicar, Reto, Resultados }
-    /// <summary>Acciones educativas del caso. No produce llamadas ni interpreta datos clínicos.</summary>
+    /// <summary>Pasos educativos del caso. No hace llamadas reales ni interpreta datos clínicos.</summary>
     public sealed class TrainingProgress
     {
         public TrainingStage Stage { get; private set; } = TrainingStage.Manual;
@@ -38,7 +38,7 @@
             if(!Responding || Stage!=TrainingStage.PedirAyuda || !Location || !Situation) return false;
             Stage=TrainingStage.Resultados; return true;
         }
-        public string MissingStep => !Safety ? "Observa si el entorno es seguro." : !Response ? "Comprueba si responde." : !Breathing ? "Comprueba si respira normalmente." :
-            !Location ? "Indica la ubicación en el teléfono." : !Situation ? "Describe lo que observaste." : !Responding && !Aed ? "Pide a un testigo que traiga un DEA." : "Listo para continuar.";
+        public string MissingStep => !Safety ? "Mira a tu alrededor: ¿es seguro acercarse?" : !Response ? "Háblale y toca sus hombros: ¿responde?" : !Breathing ? "Mira su pecho: ¿respira con normalidad?" :
+            !Location ? "Di dónde estás en el teléfono." : !Situation ? "Cuenta qué le pasó." : !Responding && !Aed ? "Pide que alguien traiga un DEA." : "¡Listo! Ya puedes continuar.";
     }
 }

@@ -16,7 +16,7 @@ namespace HospitalVR.Learning
         void OnTriggerEnter(Collider other)
         {
             if(!Matches(other)) return; EntryCount++; metronome.practiceAreaPresent=true;
-            if(orientation) orientation.text="Estación RCP · Toca INICIAR. Para practicar, coloca ambas manos junto al marcador. Puedes salir y repetir cuando quieras.";
+            if(orientation) orientation.text="Estación de RCP: toca INICIAR en la consola y pon las dos manos junto al marcador azul. Puedes salir y repetir cuando quieras.";
         }
         void OnTriggerExit(Collider other)
         {

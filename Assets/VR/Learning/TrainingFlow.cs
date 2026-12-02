@@ -56,6 +56,14 @@ namespace HospitalVR.Learning
             if(!Progress.BeginPractice()) { Record(Progress.MissingStep); return; }
             Configure(false); session.ResetPractice(); Record("Práctica guiada en habitación 1");
         }
+        /// <summary>Detiene una práctica en curso sin guardarla como resultado (lo usa el tutorial guiado).</summary>
+        public void CancelPractice()
+        {
+            bool running=session.State==RcpSessionState.Activa || session.State==RcpSessionState.Preparacion;
+            applying=true; session.Cancel(); applying=false;
+            if(Progress.ChallengeRunning) { Progress.CancelChallenge(); Configure(false); }
+            if(running) Record("Práctica cancelada para ver el tutorial");
+        }
         public void DirectPractice()
         {
             applying=true; session.Cancel(); applying=false;
@@ -115,22 +123,31 @@ namespace HospitalVR.Learning
             if(contrastCase) contrastCase.gameObject.SetActive(Progress.Responding);
             if(flowText) flowText.text=Progress.Stage switch
             {
-                TrainingStage.Manual=>"1 · Consulta el manual. Después toca INICIAR CASO.\nTambién puedes usar PRÁCTICA DIRECTA en la estación.",
-                TrainingStage.Reconocer=>"2 · Reconocer: observa, comprueba respuesta y respiración.\n"+Progress.MissingStep,
-                TrainingStage.PedirAyuda=>"3 · Pedir ayuda: completa el teléfono simulado.\n"+Progress.MissingStep,
-                TrainingStage.Practicar=>"4 · Practicar: ve al marcador de la habitación 1.\nColoca las manos y practica "+session.sessionDuration+" segundos.",
-                TrainingStage.Reto=>Progress.ChallengeRunning?"5 · Reto en curso. Sin marcador ni metrónomo por defecto.":"Práctica terminada. Consulta resultados en la estación y toca INICIAR RETO.",
-                _=>Progress.Responding?"Caso de contraste completo: pide ayuda y observa a la persona. No se iniciaron compresiones.":"6 · Resultados en la estación. Compara tus intentos y elige una sugerencia para repetir."
+                TrainingStage.Manual=>"1 - Aprende: lee el manual junto a la camilla y toca INICIAR CASO.\nSi ya sabes qué hacer, ve directo a PRÁCTICA DIRECTA.",
+                TrainingStage.Reconocer=>"2 - Observa: mira a tu alrededor y comprueba si responde y si respira.\n"+Progress.MissingStep,
+                TrainingStage.PedirAyuda=>"3 - Llama: completa el teléfono para pedir ayuda.\n"+Progress.MissingStep,
+                TrainingStage.Practicar=>"4 - Practica: ve al marcador azul de la habitación 1.\nPon las manos y comprime durante "+session.sessionDuration+" segundos.",
+                TrainingStage.Reto=>Progress.ChallengeRunning?"5 - Reto en marcha: sin marcador ni metrónomo. ¡Tú puedes!":"¡Práctica terminada! Mira tus resultados en la estación y toca INICIAR RETO.",
+                _=>Progress.Responding?"Caso B terminado: pediste ayuda y te quedaste con la persona. No hizo falta hacer RCP.":"6 - Logros: mira tus resultados en la estación y compara tus intentos."
             };
+            const string accent="<color=#2EC4B6><b>", end="</b></color>";
             if(caseText) caseText.text=Progress.Responding
-                ?"OTRO CASO · PERSONA QUE RESPONDE\n"+(Progress.Response?"Dice: me siento mareado.":"Acércate y comprueba si responde.")+"\n"+(Progress.Breathing?"Respira normalmente.":"Observa su respiración.")
-                :"RECEPCIÓN UNIVERSITARIA · CASO SIMULADO\nUn adulto acaba de colapsar sobre suelo firme.\n"+(Progress.Response?"Sin respuesta. ":"")+(Progress.Breathing?"Respiración anormal: jadeos.":"");
+                ?accent+"OTRO CASO - LA PERSONA RESPONDE"+end+"\n"+(Progress.Response?"Te dice: \"Me siento mareado\".":"Acércate y pregúntale cómo está.")+"\n"+(Progress.Breathing?"Respira con normalidad.":"Mira cómo respira.")
+                :accent+"RECEPCIÓN DE LA UNIVERSIDAD - CASO A"+end+"\nUn adulto se desplomó en el suelo.\n"+(Progress.Response?"No responde. ":"")+(Progress.Breathing?"Solo boquea: no respira con normalidad.":"");
             if(contrastFeedback) contrastFeedback.text=Progress.Responding ?
-                "CASO B · "+(Progress.Response ? "Responde: me siento mareado. " : "Comprueba si responde. ")+
-                (Progress.Breathing ? "Respira normalmente. " : "Observa respiración. ")+
-                (Progress.Stage==TrainingStage.Resultados ? "Ayuda solicitada. Permanece junto a la persona; no se inició RCP." : Progress.MissingStep)
-                : "CASO B · Otro adulto está recostado en la sala de descanso. Toca ABRIR CASO B para observarlo.";
-            if(phoneText) phoneText.text=content.emergencyLabel+"\n"+CurrentLocation+"\nUbicación: "+(Progress.Location?"indicada":"pendiente")+" · Situación: "+(Progress.Situation?"descrita":"pendiente")+"\n"+(Progress.Responding?"Pide ayuda y permanece junto a la persona.":"Testigo con DEA: "+(Progress.Aed?"solicitado":"pendiente"))+"\nInteracción interna del juego: no realiza llamadas.";
+                accent+"CASO B"+end+"\n"+(Progress.Response ? "Te dice: \"Me siento mareado\". " : "Pregúntale si está bien. ")+
+                (Progress.Breathing ? "Respira con normalidad. " : "Mira cómo respira. ")+
+                (Progress.Stage==TrainingStage.Resultados ? "Ya pediste ayuda. Quédate con la persona: no hace falta RCP." : Progress.MissingStep)
+                : accent+"CASO B"+end+"\nOtro adulto descansa en la sala. Toca ABRIR CASO B para acercarte a él.";
+            if(phoneText)
+            {
+                const string good="<color=#5EE6A8>", wait="<color=#F7C25B>", muted="<color=#9FB3C8>";
+                string Done(bool value,string yes,string no)=>value?good+yes+"</color>":wait+no+"</color>";
+                phoneText.text=accent+content.emergencyLabel+end+"\n"+muted+CurrentLocation+"</color>\n"+
+                    "Dónde estás: "+Done(Progress.Location,"dicho","pendiente")+"   Qué pasó: "+Done(Progress.Situation,"contado","pendiente")+"\n"+
+                    (Progress.Responding?"Pide ayuda y quédate con la persona.":"Pedir un DEA: "+Done(Progress.Aed,"hecho","pendiente"))+"\n"+
+                    muted+"Simulación: no se hace una llamada real."+"</color>";
+            }
         }
     }
 }

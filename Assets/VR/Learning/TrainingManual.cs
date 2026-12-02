@@ -28,7 +28,7 @@ namespace HospitalVR.Learning
         public void Next() { Page=(Page+1)%content.pages.Length; ShowPage(); }
         public void Previous() { Page=(Page+content.pages.Length-1)%content.pages.Length; ShowPage(); }
         public void TestButton() { ButtonTest=true; Confirm(); }
-        void Confirm() { if(confirmation) confirmation.text=$"Agarrar {(GrabTest?"SÍ":"--")}  Soltar {(ReleaseTest?"SÍ":"--")}  Tocar {(ButtonTest?"SÍ":"--")}"; }
+        void Confirm() { if(confirmation) confirmation.text=$"Agarrar {(GrabTest?"listo":"--")}   Soltar {(ReleaseTest?"listo":"--")}   Tocar {(ButtonTest?"listo":"--")}"; }
         public void Recover()
         {
             if(!dock || grab.isSelected) return;
@@ -45,7 +45,7 @@ namespace HospitalVR.Learning
         {
             if(!content || content.pages==null || content.pages.Length==0) return;
             var page=content.pages[Page]; title.text=page.title; body.text=page.instruction;
-            footer.text=$"{Page+1}/{content.pages.Length} · {content.scope}";
+            footer.text=$"{Page+1} de {content.pages.Length}\n{content.scope}";
             for(int i=0;i<illustrations.Length;i++) if(illustrations[i]) illustrations[i].gameObject.SetActive(i==page.illustration);
             Confirm();
         }

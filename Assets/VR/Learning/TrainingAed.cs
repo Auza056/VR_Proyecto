@@ -84,11 +84,11 @@ namespace HospitalVR.Learning
             if(!message) return;
             message.text=Sequence.Stage switch
             {
-                AedStage.Apagado=>"DEA · SIMULACIÓN\nToca ENCENDER. No produce descargas reales.",
-                AedStage.Parches=>$"Expón el pecho virtual y coloca los parches según el dibujo.\nParche 1: {(Sequence.FirstPad?"colocado":"pendiente")} · Parche 2: {(Sequence.SecondPad?"colocado":"pendiente")}\nAparta ambas manos para analizar.",
-                AedStage.Analizando=>"ANALIZANDO (guion simulado)\nNadie debe tocar al paciente. Si acercas las manos, el análisis vuelve a empezar.",
-                AedStage.Apartarse=>"DESCARGA INDICADA POR EL GUION\nComprueba que nadie toque al paciente. Aparta las manos y toca DESCARGA.",
-                _=>"DESCARGA SIMULADA COMPLETADA\nSigue la indicación del equipo y reanuda la práctica de RCP.\nGuion pendiente de revisión por instructor."
+                AedStage.Apagado=>"<color=#2EC4B6><b>DEA DE PRÁCTICA</b></color>\nToca ENCENDER para empezar. No da descargas de verdad.",
+                AedStage.Parches=>$"<color=#2EC4B6><b>PON LOS PARCHES</b></color>\nColócalos en el pecho como muestra el dibujo.\nParche 1: {(Sequence.FirstPad?"listo":"pendiente")}   Parche 2: {(Sequence.SecondPad?"listo":"pendiente")}\nLuego aparta las manos para que analice.",
+                AedStage.Analizando=>"<color=#2EC4B6><b>ANALIZANDO</b></color>\nNo toques a la persona. Si acercas las manos, el análisis empieza de nuevo.",
+                AedStage.Apartarse=>"<color=#F7C25B><b>DESCARGA INDICADA</b></color>\nAsegúrate de que nadie toca a la persona. Aparta las manos y toca DESCARGA.",
+                _=>"<color=#5EE6A8><b>DESCARGA SIMULADA LISTA</b></color>\nAhora sigue con las compresiones.\nEs una simulación: tu instructor puede ajustar el guion."
             };
         }
     }

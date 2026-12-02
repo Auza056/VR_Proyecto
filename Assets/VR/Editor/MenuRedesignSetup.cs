@@ -489,7 +489,7 @@ namespace HospitalVR.Editor
                 var urp = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset>(path);
                 if (!urp) continue;
                 urp.msaaSampleCount = 4;      // bordes y texto nítidos en el visor
-                urp.supportsHDR = false;      // sin postprocesado: HDR solo cuesta rendimiento
+                urp.supportsHDR = true;       // el bloom del Volume necesita HDR (búfer de 32 bits; ver LightingSetup)
                 EditorUtility.SetDirty(urp);
             }
             var cam = Object.FindAnyObjectByType<XROrigin>().Camera;

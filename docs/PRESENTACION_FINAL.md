@@ -12,12 +12,13 @@ Escena: `Assets/Scenes/HospitalWard.unity` (única en el build). Revisión del 1
 | Demasiadas interfaces | Portada + un único menú con pestañas. Se eliminaron el letrero de pulso (ahora en la pantalla RCP) y los carteles flotantes del pasillo |
 | No había menú principal | Portada: COMENZAR RECORRIDO, PRÁCTICA LIBRE, CÓMO SE JUEGA, altura, CENTRAR VISTA y SALIR |
 | Aspecto plano y poco legible | Paneles redondeados opacos con borde, tipografía Inter en todos los paneles, botones con estados de color |
-| Bordes y texto dentados en el visor | MSAA 4x. HDR desactivado (no hay postprocesado) para ganar rendimiento |
+| Bordes y texto dentados en el visor | MSAA 4x. HDR activado solo para el bloom y el tonemapping del postprocesado (búfer de 32 bits, el más ligero) |
+| Sala plana, sin sombras ni profundidad | Sombras suaves en la luz principal (18 m), SSAO moderado, Volume global (tonemapping Neutral, bloom suave, color), ambiente en degradado y una sonda de reflejos cocida. Sin lightmaps. Textos con acentos y signos en una fuente estática (nada se genera al ejecutar) |
 | Posible parpadeo entre capas de los paneles | Plano cercano de la cámara de 0.01 a 0.05 m y lejano de 1000 a 120 m |
 | Botones sin respuesta táctil | Vibración breve en el Touch que pulsa (`RcpTouchButton.hapticAmplitude`) |
 | Sin visor no se podía usar | `DesktopSimulatorGate` estaba desactivado. Ahora activa el simulador de escritorio solo si a los 3 s no hay visor |
 
-Verificado en el Editor: Edit Mode **21/21**, Play Mode **16/16**, consola sin errores ni advertencias, 0 scripts faltantes, 0 botones sin manos asignadas. Arranque comprobado en Play: portada visible, simulador activado sin visor y recentrado correcto.
+Verificado en el Editor: Edit Mode **21/21**, Play Mode **18/18**, consola sin errores ni advertencias, 0 scripts faltantes, 0 botones sin manos asignadas. Arranque comprobado en Play: portada visible, simulador activado sin visor y recentrado correcto.
 
 ## Antes del día de la presentación (pendiente, requiere el Rift)
 
@@ -35,10 +36,13 @@ Verificado en el Editor: Edit Mode **21/21**, Play Mode **16/16**, consola sin e
 
 1. Portada: explicar el objetivo y abrir CÓMO SE JUEGA.
 2. AJUSTES → DEMO · 30 s.
-3. COMENZAR RECORRIDO → manual → INICIAR CASO → reconocer en la recepción → teléfono.
-4. Práctica guiada de 30 s en la camilla, con el pulso visible en la esquina de la pantalla RCP.
-5. INICIAR RETO (sin ayudas) → RESULTADOS para comparar.
-6. REINICIAR RECORRIDO (tocar dos veces) para el siguiente participante: vuelve a la portada, recentrado y con la altura restablecida.
+3. **TUTORIAL GUIADO** (botón de la portada, poco más de un minuto): modo espectador. Dos manos fantasma demuestran los ocho pasos (seguridad, respuesta, respiración, pedir ayuda, colocar las manos, comprimir, no parar y «¡Ahora tú!») mientras el participante solo mira, sin mover nada. El panel muestra cada paso con su «¿Por qué?», y se puede PAUSAR, pasar al SIGUIENTE o SALIR en cualquier momento. Al final elige PRACTICAR AHORA o volver al menú.
+4. COMENZAR RECORRIDO → manual → INICIAR CASO → reconocer en la recepción → teléfono.
+5. Práctica guiada de 30 s en la camilla, con el pulso visible en la esquina de la pantalla RCP.
+6. INICIAR RETO (sin ayudas) → RESULTADOS para comparar.
+7. REINICIAR RECORRIDO (tocar dos veces) para el siguiente participante: vuelve a la portada, recentrado y con la altura restablecida.
+
+> Si hay poco tiempo, el tutorial guiado sustituye al manual y al caso del paso 4: el participante ve el procedimiento completo y pasa directo a PRACTICAR AHORA.
 
 ## Plan B
 

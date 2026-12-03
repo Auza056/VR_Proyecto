@@ -17,6 +17,11 @@ namespace HospitalVR.Editor
     {
         const string VoiceFolder = "Assets/VR/Learning/Tutorial/Voz";
 
+        /// <summary>Carga un clip de voz por nombre, en .wav o .mp3 (null si no existe).</summary>
+        static AudioClip LoadVoice(string name) =>
+            AssetDatabase.LoadAssetAtPath<AudioClip>(VoiceFolder + "/" + name + ".wav")
+            ?? AssetDatabase.LoadAssetAtPath<AudioClip>(VoiceFolder + "/" + name + ".mp3");
+
         [MenuItem("Hospital VR/Configurar didáctica (fase 2)")]
         public static void ApplyFromMenu()
         {
@@ -43,12 +48,12 @@ namespace HospitalVR.Editor
                 // 2D: la voz se oye igual desde cualquier punto de la sala.
                 voice.playOnAwake = false; voice.loop = false; voice.spatialBlend = 0f; voice.volume = 1f;
                 tutorial.voiceClips = Enumerable.Range(1, GuidedTutorial.Steps.Length)
-                    .Select(i => AssetDatabase.LoadAssetAtPath<AudioClip>(VoiceFolder + "/paso" + i + ".wav")).ToArray();
+                    .Select(i => LoadVoice("paso" + i)).ToArray();
                 EditorUtility.SetDirty(tutorial);
             }
 
             var panel = flow.rcpPanel;
-            panel.closureClip = AssetDatabase.LoadAssetAtPath<AudioClip>(VoiceFolder + "/cierre.wav");
+            panel.closureClip = LoadVoice("cierre");
             EditorUtility.SetDirty(panel);
         }
 

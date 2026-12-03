@@ -58996,14 +58996,14 @@ MonoBehaviour:
   clickSource: {fileID: 1152322470}
   voiceSource: {fileID: 1152322472}
   voiceClips:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 8300000, guid: 75b0079c871db224aa495d9f6dd54447, type: 3}
+  - {fileID: 8300000, guid: 0a0c54ab0c1147e41bdcc44284c0ab21, type: 3}
+  - {fileID: 8300000, guid: c45f6e432e5ac304f9d28c5898908e95, type: 3}
+  - {fileID: 8300000, guid: 24daafe366793c646a5eec53f43701ae, type: 3}
+  - {fileID: 8300000, guid: 3adf2b32667e21844a772f4ac579b4ec, type: 3}
+  - {fileID: 8300000, guid: 34c70c4a069f42b4da88b7a23d31ae33, type: 3}
+  - {fileID: 8300000, guid: 308a88cd717163d44887df2e9f2447dc, type: 3}
+  - {fileID: 8300000, guid: 57839315574a9044d98a6cfb47e86b86, type: 3}
   voiceVolume: 1
   chestVisual: {fileID: 1056735460}
 --- !u!82 &1152322470
@@ -106023,6 +106023,10 @@ PrefabInstance:
       propertyPath: chestMarker
       value: 
       objectReference: {fileID: 425715676}
+    - target: {fileID: 2343943433049008473, guid: 1f3a1530372c0be4c9fae689ada8c52f, type: 3}
+      propertyPath: closureClip
+      value: 
+      objectReference: {fileID: 8300000, guid: c8091b26edcae43449c3f7833c2ec876, type: 3}
     - target: {fileID: 2343943433049008473, guid: 1f3a1530372c0be4c9fae689ada8c52f, type: 3}
       propertyPath: counterText
       value: 

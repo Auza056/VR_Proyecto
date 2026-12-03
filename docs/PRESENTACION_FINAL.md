@@ -20,6 +20,17 @@ Escena: `Assets/Scenes/HospitalWard.unity` (única en el build). Revisión del 1
 
 Verificado en el Editor: Edit Mode **21/21**, Play Mode **18/18**, consola sin errores ni advertencias, 0 scripts faltantes, 0 botones sin manos asignadas. Arranque comprobado en Play: portada visible, simulador activado sin visor y recentrado correcto.
 
+## Fase 2 didáctica (diciembre 2026)
+
+| Función | Qué hace |
+|---|---|
+| Pecho que se hunde | El pecho del paciente baja hasta unos 4-5 cm al comprimir: sigue al mando en la práctica y a las manos fantasma en el tutorial. Efecto visual; el recorrido del mando no es profundidad real y la zona de detección no se mueve |
+| "Empuja un poco más hondo" | Aviso amable en la pantalla RCP si las últimas 5 compresiones fueron cortas (mediana del recorrido del mando por debajo de 4,5 cm). Se apaga al empujar más. No afecta a los resultados y no aparece en el reto sin ayudas |
+| Cierre del caso | Al terminar con normalidad una práctica (no el reto ni un intento interrumpido): "¡Llegó la ambulancia! Tu ayuda le dio más posibilidades. Lo hiciste bien." Los resultados siguen visibles |
+| Voz del tutorial | Un clip por paso y uno de cierre, sin costo en el visor. Se pausa con PAUSA y se corta al cambiar de paso. **Pendiente:** esta máquina no tenía voz en español, así que no hay clips; el tutorial funciona en silencio. Para añadirlos: instalar una voz en español en Windows, `tools/GenerarVoz.ps1` y `Hospital VR > Configurar didáctica (fase 2)` |
+
+Verificado en el Editor: Edit Mode **30/30**, Play Mode **18/18**, consola limpia. Pendiente en el Rift: que el hundimiento del pecho y el aviso de profundidad se vean bien al comprimir con los Touch, y ajustar el umbral del aviso (`RcpPanelView.pushThreshold`) si resulta muy sensible o muy poco.
+
 ## Antes del día de la presentación (pendiente, requiere el Rift)
 
 1. **Build listo.** Windows 64, solo HospitalWard, generado el 15/11/2026 con todos estos cambios. Descárgalo de [Releases](https://github.com/Auza056/VR_Proyecto/releases) (`HospitalVR_RCP_Windows.zip`), descomprime toda la carpeta y abre `VR_Proyecto.exe` con el software del Rift abierto y OpenXR activo.
@@ -36,9 +47,9 @@ Verificado en el Editor: Edit Mode **21/21**, Play Mode **18/18**, consola sin e
 
 1. Portada: explicar el objetivo y abrir CÓMO SE JUEGA.
 2. AJUSTES → DEMO · 30 s.
-3. **TUTORIAL GUIADO** (botón de la portada, poco más de un minuto): modo espectador. Dos manos fantasma demuestran los ocho pasos (seguridad, respuesta, respiración, pedir ayuda, colocar las manos, comprimir, no parar y «¡Ahora tú!») mientras el participante solo mira, sin mover nada. El panel muestra cada paso con su «¿Por qué?», y se puede PAUSAR, pasar al SIGUIENTE o SALIR en cualquier momento. Al final elige PRACTICAR AHORA o volver al menú.
+3. **TUTORIAL GUIADO** (botón de la portada, poco más de un minuto): modo espectador. Dos manos fantasma demuestran los ocho pasos (seguridad, respuesta, respiración, pedir ayuda, colocar las manos, comprimir, no parar y «¡Ahora tú!») mientras el participante solo mira, sin mover nada. El panel muestra cada paso con su «¿Por qué?», y se puede PAUSAR, pasar al SIGUIENTE o SALIR en cualquier momento. Al final elige PRACTICAR AHORA o volver al menú. Mientras comprime, el pecho del paciente se hunde al ritmo de las manos.
 4. COMENZAR RECORRIDO → manual → INICIAR CASO → reconocer en la recepción → teléfono.
-5. Práctica guiada de 30 s en la camilla, con el pulso visible en la esquina de la pantalla RCP.
+5. Práctica guiada de 30 s en la camilla, con el pulso visible en la esquina de la pantalla RCP. El pecho se hunde con tus manos y, si empujas poco, la pantalla sugiere empujar un poco más hondo. Al terminar aparece el cierre del caso.
 6. INICIAR RETO (sin ayudas) → RESULTADOS para comparar.
 7. REINICIAR RECORRIDO (tocar dos veces) para el siguiente participante: vuelve a la portada, recentrado y con la altura restablecida.
 
@@ -51,7 +62,7 @@ Verificado en el Editor: Edit Mode **21/21**, Play Mode **18/18**, consola sin e
 
 ## Mejoras opcionales (no necesarias para presentar)
 
-- Narración o audio guía en cada etapa.
+- Narración o audio guía en el recorrido fuera del tutorial (la del tutorial ya está preparada, falta generar los clips).
 - Fundido al iniciar y al reiniciar.
 - Pruebas automáticas específicas para la calibración de altura y el recentrado (hoy se verifican a mano en Play).
 - Unificar también la fuente de los letreros del pasillo y de los nombres de pacientes (siguen en Liberation Sans).

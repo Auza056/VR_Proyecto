@@ -91,3 +91,11 @@ Consulta [preparación de la presentación](docs/PRESENTACION_CASI_FINAL.md). Es
 - Fuente Inter con respaldo dinámico (`Assets/VR/Presentation/UI/Fuentes`, licencia OFL), para que la ñ y los guiones usen la misma tipografía.
 - `Hospital VR > Rediseñar menús y altura` reconstruye también la pantalla RCP, los paneles y el tutorial (`RcpScreenSetup`, `PanelPolishSetup`, `TutorialSetup`).
 - Verificado en el Editor: Edit Mode 21/21, Play Mode 18/18. Falta probarlo con Rift y Touch físicos.
+
+## Fase 2 didáctica
+
+- **Pecho que se hunde:** el pecho del paciente de la estación baja unos 4-5 cm al comprimir. En la práctica sigue el descenso del mando (solo con las manos en la zona y la práctica en marcha); en el tutorial sigue a las manos fantasma. Es un efecto visual: el recorrido del mando no es la profundidad real y la zona de detección no se mueve (`ChestCompressionVisual`).
+- **Aviso "Empuja un poco más hondo":** durante la práctica aparece en la pantalla RCP si las últimas 5 compresiones fueron cortas (mediana del recorrido del mando por debajo de 4,5 cm) y desaparece al volver a empujar más. No entra en los resultados ni en las valoraciones, y no se muestra en el reto sin ayudas (`RcpPushHint`).
+- **Cierre del caso:** al terminar con normalidad una práctica (no el reto ni un intento interrumpido) se lee en la pantalla RCP "¡Llegó la ambulancia! Tu ayuda le dio más posibilidades. Lo hiciste bien." durante unos segundos; los resultados siguen visibles.
+- **Voz opcional en el tutorial:** un clip por paso y uno de cierre (`Assets/VR/Learning/Tutorial/Voz/paso1.wav` ... `paso8.wav`, `cierre.wav`). Suena al empezar cada paso, se pausa con PAUSA y se corta al cambiar de paso o salir. Sin clips, todo funciona en silencio. Esta máquina no tenía ninguna voz en español, así que los clips todavía no están: instala una voz (Configuración > Hora e idioma > Voz), ejecuta `tools/GenerarVoz.ps1` y luego `Hospital VR > Configurar didáctica (fase 2)`.
+- Verificado en el Editor: Edit Mode 30/30, Play Mode 18/18. Falta probarlo con Rift y Touch físicos.

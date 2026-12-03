@@ -17853,6 +17853,11 @@ Transform:
   - {fileID: 1791800874}
   m_Father: {fileID: 913406976}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &328639284 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7447925085460098022, guid: f077bc8db83421242b367b6d966fc13e, type: 3}
+  m_PrefabInstance: {fileID: 555136719}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &328960598
 GameObject:
   m_ObjectHideFlags: 0
@@ -28557,7 +28562,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6953486703999614500, guid: f077bc8db83421242b367b6d966fc13e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1416432248}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3126805584744161794, guid: f077bc8db83421242b367b6d966fc13e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1056735460}
   m_SourcePrefab: {fileID: 100100000, guid: f077bc8db83421242b367b6d966fc13e, type: 3}
 --- !u!4 &555136720 stripped
 Transform:
@@ -47460,6 +47468,11 @@ Transform:
   - {fileID: 1681327327}
   m_Father: {fileID: 1577418113}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &934014859 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2266445646226178692, guid: f077bc8db83421242b367b6d966fc13e, type: 3}
+  m_PrefabInstance: {fileID: 555136719}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &934246713
 GameObject:
   m_ObjectHideFlags: 0
@@ -53653,6 +53666,37 @@ Transform:
   - {fileID: 1147393091}
   m_Father: {fileID: 1498792713}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1056735459 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3126805584744161794, guid: f077bc8db83421242b367b6d966fc13e, type: 3}
+  m_PrefabInstance: {fileID: 555136719}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1056735460
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1056735459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b228915905099d74e9044ce91229abbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HospitalVR.RCP.ChestCompressionVisual
+  spine1: {fileID: 1212929737}
+  spine2: {fileID: 1289585420}
+  keepInPlace:
+  - {fileID: 934014859}
+  - {fileID: 1207557286}
+  - {fileID: 328639284}
+  detector: {fileID: 6012332479870688762}
+  session: {fileID: 6012332479870688760}
+  maxDepth: 0.045
+  lowerShare: 0.5
+  sinkSpeed: 30
+  riseSpeed: 14
+  demoActive: 0
+  demoDepth: 0
 --- !u!1001 &1058481255
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -58889,6 +58933,7 @@ GameObject:
   - component: {fileID: 1152322471}
   - component: {fileID: 1152322469}
   - component: {fileID: 1152322470}
+  - component: {fileID: 1152322472}
   m_Layer: 0
   m_Name: TutorialGuiado
   m_TagString: Untagged
@@ -58949,6 +58994,18 @@ MonoBehaviour:
   - {fileID: 642420044}
   - {fileID: 2061749403}
   clickSource: {fileID: 1152322470}
+  voiceSource: {fileID: 1152322472}
+  voiceClips:
+  - {fileID: 8300000, guid: 75b0079c871db224aa495d9f6dd54447, type: 3}
+  - {fileID: 8300000, guid: 0a0c54ab0c1147e41bdcc44284c0ab21, type: 3}
+  - {fileID: 8300000, guid: c45f6e432e5ac304f9d28c5898908e95, type: 3}
+  - {fileID: 8300000, guid: 24daafe366793c646a5eec53f43701ae, type: 3}
+  - {fileID: 8300000, guid: 3adf2b32667e21844a772f4ac579b4ec, type: 3}
+  - {fileID: 8300000, guid: 34c70c4a069f42b4da88b7a23d31ae33, type: 3}
+  - {fileID: 8300000, guid: 308a88cd717163d44887df2e9f2447dc, type: 3}
+  - {fileID: 8300000, guid: 57839315574a9044d98a6cfb47e86b86, type: 3}
+  voiceVolume: 1
+  chestVisual: {fileID: 1056735460}
 --- !u!82 &1152322470
 AudioSource:
   m_ObjectHideFlags: 0
@@ -59065,6 +59122,103 @@ Transform:
   - {fileID: 1220809740}
   m_Father: {fileID: 1356141713}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &1152322472
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1152322468}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &1152655308
 GameObject:
   m_ObjectHideFlags: 0
@@ -61440,6 +61594,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1202404560}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &1207557286 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2617190857447623725, guid: f077bc8db83421242b367b6d966fc13e, type: 3}
+  m_PrefabInstance: {fileID: 555136719}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1207618214
 GameObject:
   m_ObjectHideFlags: 0
@@ -61683,6 +61842,11 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.26832962, y: 0.85522246, z: 0.9729066}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!4 &1212929737 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2410653693883924544, guid: f077bc8db83421242b367b6d966fc13e, type: 3}
+  m_PrefabInstance: {fileID: 555136719}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1215125361
 GameObject:
   m_ObjectHideFlags: 0
@@ -65340,6 +65504,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1289082450}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &1289585420 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3095272897406543378, guid: f077bc8db83421242b367b6d966fc13e, type: 3}
+  m_PrefabInstance: {fileID: 555136719}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1293800823
 GameObject:
   m_ObjectHideFlags: 0
@@ -105855,6 +106024,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 425715676}
     - target: {fileID: 2343943433049008473, guid: 1f3a1530372c0be4c9fae689ada8c52f, type: 3}
+      propertyPath: closureClip
+      value: 
+      objectReference: {fileID: 8300000, guid: c8091b26edcae43449c3f7833c2ec876, type: 3}
+    - target: {fileID: 2343943433049008473, guid: 1f3a1530372c0be4c9fae689ada8c52f, type: 3}
       propertyPath: counterText
       value: 
       objectReference: {fileID: 177208903}
@@ -106445,6 +106618,17 @@ AudioSource:
   m_CorrespondingSourceObject: {fileID: 4555133247584919647, guid: 1f3a1530372c0be4c9fae689ada8c52f, type: 3}
   m_PrefabInstance: {fileID: 6012332479870688756}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &6012332479870688762 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8122118833498747510, guid: 1f3a1530372c0be4c9fae689ada8c52f, type: 3}
+  m_PrefabInstance: {fileID: 6012332479870688756}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36100f878168e864d984292b67e71dba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HospitalVR.RCP.RcpCompressionDetector
 --- !u!4 &6029153877524096760
 Transform:
   m_ObjectHideFlags: 0

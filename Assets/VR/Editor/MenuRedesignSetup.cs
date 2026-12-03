@@ -82,6 +82,7 @@ namespace HospitalVR.Editor
             RcpScreenSetup.Apply(flow);
             PanelPolishSetup.Apply(flow);
             TutorialSetup.Apply(flow, menu);
+            DidacticSetup.Apply(flow);
             UnifyFonts(flow);
             VrQuality();
 

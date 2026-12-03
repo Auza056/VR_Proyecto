@@ -296,6 +296,9 @@ namespace HospitalVR.Editor
         // ---------- Menú ----------
         const string ControlsHelp = "<b>Stick izquierdo</b>  caminar\n<b>Stick derecho</b>  girar\n<b>Grip</b>  agarrar y soltar cosas\n<b>Gatillo</b>  apunta a un botón y pulsa\n<b>Tocar</b>  acerca la mano al botón y retírala\n\nJuega de pie y frente a los sensores.";
 
+        /// <summary>Objetivo de la experiencia y primer paso, visibles desde la portada.</summary>
+        public const string CoverHint = "<color=#E6F4F1>Aprende a reconocer un paro, pedir ayuda y comprimir al ritmo.</color>\n¿Primera vez? Empieza por TUTORIAL GUIADO. Apunta y pulsa el gatillo.";
+
         static void BuildMainPage(Transform panel)
         {
             var main = Group(panel, "Portada"); menu.mainPage = main.gameObject;
@@ -309,7 +312,7 @@ namespace HospitalVR.Editor
             Cmd(main, MenuCommand.Tutorial, "TUTORIAL GUIADO", new Vector3(0, -.032f, 0), size, .36f);
             Cmd(main, MenuCommand.Settings, "OPCIONES", new Vector3(0, -.159f, 0), size, .38f);
             Cmd(main, MenuCommand.Quit, "SALIR", new Vector3(0, -.286f, 0), size, .38f);
-            Label(main, "Controles", new Vector3(0, -.415f, -.006f), "Apunta y pulsa el gatillo, o toca con la mano.", .29f, new Vector2(1.05f, .07f), TextMuted);
+            Label(main, "Controles", new Vector3(0, -.405f, -.006f), CoverHint, .26f, new Vector2(1.08f, .1f), TextMuted);
         }
 
         static void BuildMenu(TrainingFlow flow, PlayerHeightCalibrator calibrator)

@@ -31,8 +31,33 @@ namespace HospitalVR.Editor
             EditorSceneManager.SaveOpenScenes(); AssetDatabase.SaveAssets();
         }
 
+        /// <summary>
+        /// Da un clic de confirmación a los botones del recorrido que solo vibraban: el sonido sale del
+        /// propio botón (3D) para confirmar cada paso del caso, el teléfono, el DEA y el manual.
+        /// </summary>
+        public static int AssignMissingButtonSounds(TrainingFlow flow)
+        {
+            var reference = flow.GetComponentsInChildren<RcpTouchButton>(true).FirstOrDefault(b => b.pressClip);
+            var clip = reference ? reference.pressClip : null;
+            if (!clip) clip = Object.FindObjectsByType<RcpTouchButton>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Select(b => b.pressClip).FirstOrDefault(c => c);
+            if (!clip) return 0;
+            int count = 0;
+            foreach (var button in flow.GetComponentsInChildren<RcpTouchButton>(true).Where(b => !b.pressClip))
+            {
+                var source = button.GetComponent<AudioSource>();
+                if (!source) source = button.gameObject.AddComponent<AudioSource>();
+                source.playOnAwake = false; source.loop = false; source.spatialBlend = .8f; source.volume = .55f;
+                source.minDistance = .5f; source.maxDistance = 8f; source.rolloffMode = AudioRolloffMode.Linear;
+                button.pressClip = clip; button.feedbackSource = source;
+                EditorUtility.SetDirty(button); count++;
+            }
+            return count;
+        }
+
         public static void Apply(TrainingFlow flow)
         {
+            AssignMissingButtonSounds(flow);
             var tutorial = flow.GetComponentInChildren<GuidedTutorial>(true);
             var visual = SetupChest(flow);
 

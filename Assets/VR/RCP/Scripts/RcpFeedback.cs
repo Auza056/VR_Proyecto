@@ -118,6 +118,14 @@ namespace HospitalVR.RCP
             sb.Append('\n');
         }
 
+        public const string ClosureMessage = "¡Llegó la ambulancia! Tu ayuda le dio más posibilidades. Lo hiciste bien.";
+
+        /// <summary>
+        /// Cierre del caso: solo cuando una práctica (no el reto) termina con normalidad y hubo compresiones.
+        /// Un intento interrumpido o cancelado no cuenta como caso terminado.
+        /// </summary>
+        public static bool ShowsClosure(RcpResults r) => !r.challenge && string.IsNullOrEmpty(r.stopReason) && r.compressions > 0;
+
         /// <summary>Consejo final de la práctica en una frase.</summary>
         public static string Advice(RcpResults r)
         {

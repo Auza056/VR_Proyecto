@@ -55,6 +55,13 @@ namespace HospitalVR.RCP
         public AudioSource feedbackSource;
         public AudioClip startClip;
         public AudioClip finishClip;
+        [Tooltip("Voz del cierre del caso (opcional). Suena un instante después del sonido de fin.")]
+        public AudioClip closureClip;
+        [Min(2f)] public float closureSeconds = 8f;
+
+        [Header("Aviso de profundidad")]
+        [Tooltip("Si la mediana del recorrido del mando en las últimas compresiones queda por debajo, se sugiere empujar más.")]
+        public float pushThreshold = RcpPushHint.DefaultThreshold;
 
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -65,22 +72,28 @@ namespace HospitalVR.RCP
         int counterShown = -1;
         bool metronomeShown;
         float volumeShown = -1f;
+        RcpPushHint pushHint;
+        float closureUntil, closureVoiceAt;
+        bool closureVoicePlaying;
 
         const string Note = "Es una práctica: los mandos no miden la fuerza ni qué tan hondo comprimes. No es una evaluación médica.";
 
         void OnEnable()
         {
             if (session != null) session.StateChanged += OnStateChanged;
+            if (detector != null) detector.CompressionDetected += OnCompression;
         }
 
         void OnDisable()
         {
             if (session != null) session.StateChanged -= OnStateChanged;
+            if (detector != null) detector.CompressionDetected -= OnCompression;
         }
 
         void Start()
         {
             block = new MaterialPropertyBlock();
+            pushHint = new RcpPushHint(RcpPushHint.DefaultWindow, pushThreshold);
             if (noteText != null) noteText.text = Note;
             currentMarkerColor = Color.clear;
             ApplyState(session != null ? session.State : RcpSessionState.Inactiva, false);
@@ -92,6 +105,7 @@ namespace HospitalVR.RCP
             if (session == null) return;
             RefreshMetronomeLabels(false);
             UpdateMarker();
+            if (closureUntil > 0f) UpdateClosure();
 
             if (Time.unscaledTime < nextRefresh) return;
             nextRefresh = Time.unscaledTime + refreshInterval;
@@ -145,6 +159,28 @@ namespace HospitalVR.RCP
 
         void OnStateChanged(RcpSessionState state) => ApplyState(state, true);
 
+        void OnCompression(RcpCompression compression)
+        {
+            if (session != null && session.State == RcpSessionState.Activa && pushHint != null) pushHint.Add(compression.controllerTravel);
+        }
+
+        /// <summary>Tras el cierre del caso, deja el consejo habitual y suena la voz un instante después del sonido de fin.</summary>
+        void UpdateClosure()
+        {
+            if (session.State != RcpSessionState.Finalizada) { closureUntil = closureVoiceAt = 0f; return; }
+            float now = Time.unscaledTime;
+            if (closureVoiceAt > 0f && now >= closureVoiceAt)
+            {
+                closureVoiceAt = 0f;
+                if (feedbackSource != null && closureClip != null) { feedbackSource.PlayOneShot(closureClip); closureVoicePlaying = true; }
+            }
+            if (now >= closureUntil)
+            {
+                closureUntil = 0f;
+                hintText.text = RcpFeedback.Advice(session.Results);
+            }
+        }
+
         static void Style(TMP_Text t, Vector3 position, Vector2 bounds, float size, TextAlignmentOptions align, Color? color = null)
         {
             if (t == null) return;
@@ -170,6 +206,10 @@ namespace HospitalVR.RCP
             hintId = -1;
             counterShown = -1;
             nextRefresh = 0f;
+            if (pushHint != null) pushHint.Clear();
+            closureUntil = closureVoiceAt = 0f;
+            if (closureVoicePlaying && feedbackSource != null) { feedbackSource.Stop(); }
+            closureVoicePlaying = false;
             var white = new Color(.96f, .98f, 1f);
 
             switch (state)
@@ -194,16 +234,24 @@ namespace HospitalVR.RCP
                 case RcpSessionState.Finalizada:
                     stateText.text = "Tus resultados";
                     Style(metricsText, new Vector3(0, .03f, -.03f), new Vector2(1.0f, .56f), .39f, TextAlignmentOptions.TopLeft, white);
-                    ShowResults(session.Results);
+                    ShowResults(session.Results, playSound);
                     if (playSound) Play(finishClip);
                     break;
             }
         }
 
-        void ShowResults(RcpResults r)
+        void ShowResults(RcpResults r, bool showClosure)
         {
             metricsText.text = RcpFeedback.PanelReport(r);
             hintText.text = RcpFeedback.Advice(r);
+            if (showClosure && RcpFeedback.ShowsClosure(r))
+            {
+                // Cierre del caso en el aviso inferior; los resultados siguen visibles arriba.
+                hintText.text = RcpFeedback.ClosureMessage;
+                float voice = closureClip != null ? closureClip.length + 1.5f : 0f;
+                closureUntil = Time.unscaledTime + Mathf.Max(closureSeconds, voice);
+                closureVoiceAt = closureClip != null ? Time.unscaledTime + 1f : 0f;
+            }
         }
 
         int HintForPlacement()
@@ -225,7 +273,7 @@ namespace HospitalVR.RCP
             if (rate <= 0f) return 6;
             if (rate < session.targetRateMin) return 7;
             if (rate > session.targetRateMax) return 8;
-            return 9;
+            return pushHint != null && pushHint.Active ? 10 : 9;
         }
 
         static readonly string[] Hints =
@@ -239,7 +287,8 @@ namespace HospitalVR.RCP
             "Empuja hacia abajo y deja que el pecho suba por completo.",
             "Más rápido: sigue el ritmo del metrónomo.",
             "Más despacio: sigue el ritmo del metrónomo.",
-            "¡Buen ritmo! Sigue así y deja subir el pecho."
+            "¡Buen ritmo! Sigue así y deja subir el pecho.",
+            "Empuja un poco más hondo, con calma, y deja subir el pecho."
         };
 
         void SetHint(int id)

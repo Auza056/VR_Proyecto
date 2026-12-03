@@ -75,6 +75,14 @@ namespace HospitalVR.Learning
 
         [Header("Audio")]
         public AudioSource clickSource;
+        [Tooltip("Voz del tutorial. Opcional: si falta o no hay clips, el tutorial funciona en silencio.")]
+        public AudioSource voiceSource;
+        [Tooltip("Un clip por paso (8), en el orden de Steps. Los vacíos se omiten.")]
+        public AudioClip[] voiceClips;
+        [Range(0f, 1f)] public float voiceVolume = 1f;
+
+        [Header("Pecho que se hunde")]
+        public ChestCompressionVisual chestVisual;
 
         public bool IsRunning { get; private set; }
         public bool Paused { get; private set; }
@@ -90,6 +98,7 @@ namespace HospitalVR.Learning
         int lastBeat = -1, lastCount = -1;
         string bubbleMessage = "";
         float handsAppear;
+        const float VoiceGrace = 6f;
 
         Transform Chest => flow.session.detector.chest.transform;
         Transform Cam => height && height.origin && height.origin.Camera ? height.origin.Camera.transform : Camera.main ? Camera.main.transform : null;
@@ -123,6 +132,8 @@ namespace HospitalVR.Learning
         {
             if (runner != null) { StopCoroutine(runner); runner = null; }
             if (clickSource) clickSource.Stop();
+            if (voiceSource) voiceSource.Stop();
+            if (chestVisual) { chestVisual.demoActive = false; chestVisual.demoDepth = 0f; }
             if (flow && flow.rcpPanel) flow.rcpPanel.demoMarker = false;
             if (visuals) visuals.SetActive(false);
             RestoreDistractions();
@@ -174,7 +185,12 @@ namespace HospitalVR.Learning
         // ---------- Controles del panel ----------
         public void Next() { if (IsRunning) jump = Mathf.Min(StepIndex + 1, Steps.Length - 1); }
         public void Previous() { if (IsRunning) jump = Mathf.Max(StepIndex - 1, 0); }
-        public void TogglePause() { if (IsRunning && StepIndex < Steps.Length - 1) { Paused = !Paused; UpdatePauseLabel(); } }
+        public void TogglePause()
+        {
+            if (!IsRunning || StepIndex >= Steps.Length - 1) return;
+            Paused = !Paused; UpdatePauseLabel();
+            if (voiceSource) { if (Paused) voiceSource.Pause(); else voiceSource.UnPause(); }
+        }
         /// <summary>Salta directamente a un paso (0-7). Útil para pruebas y capturas.</summary>
         public void GoTo(int index) { if (IsRunning) jump = Mathf.Clamp(index, 0, Steps.Length - 1); }
 
@@ -201,7 +217,7 @@ namespace HospitalVR.Learning
                         if (target != index) { index = target; break; }
                         EnterStep(index); // volver a empezar este paso
                     }
-                    else if (index < Steps.Length - 1 && StepTime >= Steps[index].duration)
+                    else if (index < Steps.Length - 1 && !Paused && StepTime >= Steps[index].duration && (!VoiceBusy || StepTime >= Steps[index].duration + VoiceGrace))
                     {
                         index++;
                         break;
@@ -234,6 +250,21 @@ namespace HospitalVR.Learning
             UpdatePauseLabel();
             if (flow && flow.rcpPanel) flow.rcpPanel.demoMarker = index >= 4;
             SetBubble("");
+            PlayVoice(index);
+        }
+
+        // ---------- Voz ----------
+        /// <summary>Si la voz de este paso sigue sonando, el paso espera a que termine (con un máximo).</summary>
+        bool VoiceBusy => voiceSource && voiceSource.isPlaying;
+
+        void PlayVoice(int index)
+        {
+            if (!voiceSource) return;
+            voiceSource.Stop();
+            var clip = voiceClips != null && index < voiceClips.Length ? voiceClips[index] : null;
+            if (!clip) return;
+            voiceSource.clip = clip; voiceSource.volume = voiceVolume;
+            voiceSource.Play();
         }
 
         // ---------- Animación ----------
@@ -261,6 +292,14 @@ namespace HospitalVR.Learning
             return Quaternion.LookRotation(c.right, c.up);
         }
 
+        /// <summary>Cuánto han bajado las manos en las compresiones (0 arriba, 1 abajo del todo).</summary>
+        static float Push(int step, float t)
+        {
+            if (step != 5 && step != 6) return 0f;
+            float phase = Mathf.Max(0f, t - (step == 5 ? CompressionLead : .4f)) * Bpm / 60f;
+            return .5f * (1f - Mathf.Cos(phase * Mathf.PI * 2f));
+        }
+
         /// <summary>Pose objetivo de cada mano en el paso y el instante dados.</summary>
         void Targets(int step, float t, out Vector3 left, out Vector3 right)
         {
@@ -283,9 +322,7 @@ namespace HospitalVR.Learning
                 case 5:
                 case 6:
                 {
-                    float phase = Mathf.Max(0f, t - (step == 5 ? CompressionLead : .4f)) * Bpm / 60f;
-                    float push = .5f * (1f - Mathf.Cos(phase * Mathf.PI * 2f));
-                    float y = Contact + Lift - Depth * push;
+                    float y = Contact + Lift - Depth * Push(step, t);
                     left = W(-.055f, y, 0f); right = W(-.045f, y + .045f, .01f);
                     return;
                 }
@@ -306,6 +343,9 @@ namespace HospitalVR.Learning
             var rotation = HandRotation();
             SetHandsPose(Vector3.Lerp(entryLeft, tl, k), Vector3.Lerp(entryRight, tr, k), Quaternion.Slerp(entryRotation, rotation, k));
             ApplyHandScale(Ease(handsAppear));
+
+            // El pecho del paciente se hunde al mismo ritmo que las manos fantasma.
+            if (chestVisual) { chestVisual.demoActive = true; chestVisual.demoDepth = Depth * Push(step, t) * Ease(k); }
 
             AnimateWorldCues(step, t);
             AnimatePanel(step, t);
@@ -419,7 +459,8 @@ namespace HospitalVR.Learning
         void Click()
         {
             if (!clickSource || !flow || !flow.metronome || !flow.metronome.clip) return;
-            clickSource.volume = Mathf.Clamp01(flow.metronome.volume + .15f);
+            // Con la voz sonando, el clic baja para que se entienda lo que dice.
+            clickSource.volume = Mathf.Clamp01((flow.metronome.volume + .15f) * (VoiceBusy ? .5f : 1f));
             clickSource.PlayOneShot(flow.metronome.clip);
         }
 

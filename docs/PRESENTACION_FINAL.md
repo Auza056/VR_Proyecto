@@ -27,7 +27,7 @@ Verificado en el Editor: Edit Mode **21/21**, Play Mode **18/18**, consola sin e
 | Pecho que se hunde | El pecho del paciente baja hasta unos 4-5 cm al comprimir: sigue al mando en la práctica y a las manos fantasma en el tutorial. Efecto visual; el recorrido del mando no es profundidad real y la zona de detección no se mueve |
 | "Empuja un poco más hondo" | Aviso amable en la pantalla RCP si las últimas 5 compresiones fueron cortas (mediana del recorrido del mando por debajo de 4,5 cm). Se apaga al empujar más. No afecta a los resultados y no aparece en el reto sin ayudas |
 | Cierre del caso | Al terminar con normalidad una práctica (no el reto ni un intento interrumpido): "¡Llegó la ambulancia! Tu ayuda le dio más posibilidades. Lo hiciste bien." Los resultados siguen visibles |
-| Voz del tutorial | Un clip por paso y uno de cierre, sin costo en el visor. Se pausa con PAUSA y se corta al cambiar de paso. **Pendiente:** esta máquina no tenía voz en español, así que no hay clips; el tutorial funciona en silencio. Para añadirlos: instalar una voz en español en Windows, `tools/GenerarVoz.ps1` y `Hospital VR > Configurar didáctica (fase 2)` |
+| Voz del tutorial | Voz neural en español (es-MX) en los 8 pasos y en el cierre del caso. Se pausa con PAUSA y se corta al cambiar de paso; el metrónomo baja a la mitad mientras habla |
 
 Verificado en el Editor: Edit Mode **30/30**, Play Mode **18/18**, consola limpia. Pendiente en el Rift: que el hundimiento del pecho y el aviso de profundidad se vean bien al comprimir con los Touch, y ajustar el umbral del aviso (`RcpPanelView.pushThreshold`) si resulta muy sensible o muy poco.
 
@@ -62,7 +62,7 @@ Verificado en el Editor: Edit Mode **30/30**, Play Mode **18/18**, consola limpi
 
 ## Mejoras opcionales (no necesarias para presentar)
 
-- Narración o audio guía en el recorrido fuera del tutorial (la del tutorial ya está preparada, falta generar los clips).
+- Narración o audio guía en el recorrido fuera del tutorial (el tutorial ya tiene voz).
 - Fundido al iniciar y al reiniciar.
 - Pruebas automáticas específicas para la calibración de altura y el recentrado (hoy se verifican a mano en Play).
 - Unificar también la fuente de los letreros del pasillo y de los nombres de pacientes (siguen en Liberation Sans).

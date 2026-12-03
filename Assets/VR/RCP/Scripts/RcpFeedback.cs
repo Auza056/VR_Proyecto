@@ -89,9 +89,9 @@ namespace HospitalVR.RCP
 
         static void Row(StringBuilder sb, string label, string value, RcpVerdict verdict)
         {
-            sb.Append(Muted_(label)).Append("<pos=50%>");
+            sb.Append(Muted_(label)).Append("<pos=49%>");
             if (value == null) sb.Append(Muted_(NoData));
-            else sb.Append("<b>").Append(value).Append("</b><pos=71%>").Append(Colored(verdict));
+            else sb.Append("<b>").Append(value).Append("</b><pos=76%>").Append(Colored(verdict));
             sb.Append('\n');
         }
 
